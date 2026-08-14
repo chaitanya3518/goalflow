@@ -204,7 +204,11 @@ class _GoalDetailsScreenState extends State<GoalDetailsScreen> {
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(color: ms.isCompleted ? AppTheme.accentEmerald.withOpacity(0.4) : Colors.grey.withOpacity(0.2)),
                     ),
-                    child: ExpansionTile(
+                    child: Material(
+                      color: Colors.transparent,
+                      borderRadius: BorderRadius.circular(14),
+                      clipBehavior: Clip.antiAlias,
+                      child: ExpansionTile(
                       leading: Icon(
                         ms.isCompleted ? Icons.check_circle : Icons.outlined_flag_rounded,
                         color: ms.isCompleted ? AppTheme.accentEmerald : AppTheme.primaryTeal,
@@ -233,7 +237,8 @@ class _GoalDetailsScreenState extends State<GoalDetailsScreen> {
                           ),
                       ],
                     ),
-                  );
+                  ),
+                );
                 },
               ),
             const SizedBox(height: 24),
