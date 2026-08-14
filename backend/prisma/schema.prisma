@@ -1,0 +1,124 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id                  String               @id @default(uuid())
+  email               String               @unique
+  passwordHash        String
+  name                String
+  avatarUrl           String?
+  mainObjective       String?              @default("Build consistent habits and reach key life milestones")
+  onboardingCompleted Boolean              @default(false)
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  preference          Preference?
+  goals               Goal[]
+  reflections         Reflection[]
+  notificationSetting NotificationSetting?
+}
+
+model Preference {
+  id                  String   @id @default(uuid())
+  userId              String   @unique
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  preferredSchedule   String   @default("evening") // morning, afternoon, evening
+  preferredDays       String   @default("[\"Monday\",\"Wednesday\",\"Friday\",\"Sunday\"]")
+  workingFrequency    String   @default("4 times per week")
+  personalConstraints String?  @default("Busy on Tuesday and Thursday evenings")
+  progressStyle       String   @default("percentage") // percentage, milestone, habits
+  weeklyTargetActions Int      @default(5)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model Goal {
+  id                    String       @id @default(uuid())
+  userId                String
+  user                  User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title                 String
+  description           String
+  category              String       @default("Personal") // Health, Learning, Career, Personal, Finance, Relationships, Productivity, Custom
+  customCategory        String?
+  priority              String       @default("Medium") // High, Medium, Low
+  startDate             DateTime     @default(now())
+  targetDate            DateTime
+  frequency             String       @default("Weekly") // Daily, Weekly, Custom
+  preferredDays         String       @default("[\"Monday\",\"Wednesday\",\"Friday\"]")
+  preferredTime         String       @default("08:00 PM")
+  targetDurationMinutes Int          @default(30)
+  status                String       @default("ON_TRACK") // ON_TRACK, NEEDS_ATTENTION, BEHIND, AHEAD, COMPLETED, PAUSED
+  progressPercentage    Float        @default(0.0)
+  milestones            Milestone[]
+  actions               Action[]
+  reflections           Reflection[]
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
+}
+
+model Milestone {
+  id          String   @id @default(uuid())
+  goalId      String
+  goal        Goal     @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  targetDate  DateTime
+  isCompleted Boolean  @default(false)
+  actions     Action[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Action {
+  id                       String     @id @default(uuid())
+  goalId                   String
+  goal                     Goal       @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  milestoneId              String?
+  milestone                Milestone? @relation(fields: [milestoneId], references: [id], onDelete: SetNull)
+  title                    String
+  description              String?
+  dueDate                  DateTime
+  preferredTime            String?    @default("08:00 PM")
+  estimatedDurationMinutes Int        @default(30)
+  frequency                String     @default("Once")
+  difficulty               String     @default("Medium") // Easy, Medium, Hard
+  priority                 String     @default("Medium") // High, Medium, Low
+  status                   String     @default("UPCOMING") // UPCOMING, IN_PROGRESS, COMPLETED, MISSED, SKIPPED
+  completedAt              DateTime?
+  createdAt                DateTime   @default(now())
+  updatedAt                DateTime   @updatedAt
+}
+
+model Reflection {
+  id            String   @id @default(uuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goalId        String?
+  goal          Goal?    @relation(fields: [goalId], references: [id], onDelete: SetNull)
+  weekStartDate DateTime
+  wentWell      String
+  difficulties  String
+  improvements  String
+  overallRating Int      @default(4) // 1 to 5 rating scale
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model NotificationSetting {
+  id                String   @id @default(uuid())
+  userId            String   @unique
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  upcomingActions   Boolean  @default(true)
+  dueActions        Boolean  @default(true)
+  goalMilestones    Boolean  @default(true)
+  progressSummaries Boolean  @default(true)
+  weeklyReflection  Boolean  @default(true)
+  preferredTime     String   @default("08:00 AM")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
